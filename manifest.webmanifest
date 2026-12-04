@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "PDF → JPG 변환",
+  "name": "PDF·팩스 → JPG 변환",
   "short_name": "PDF→JPG",
-  "description": "PDF를 페이지별 JPG로 바꿔요. 파일은 서버로 올라가지 않고 기기 안에서만 변환됩니다.",
+  "description": "PDF와 팩스(TIF)를 페이지별 JPG로 바꾸고 크게 봐요. 파일은 서버로 올라가지 않고 기기 안에서만 변환됩니다.",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
@@ -10,18 +10,59 @@
   "background_color": "#ffffff",
   "theme_color": "#1240e0",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "share_target": {
     "action": "./share",
     "method": "POST",
     "enctype": "multipart/form-data",
-    "params": {"files": [{"name": "pdf", "accept": ["application/pdf", ".pdf"]}]}
+    "params": {
+      "files": [
+        {
+          "name": "pdf",
+          "accept": [
+            "application/pdf",
+            ".pdf",
+            "image/tiff",
+            ".tif",
+            ".tiff"
+          ]
+        }
+      ]
+    }
   },
   "file_handlers": [
-    {"action": "./", "accept": {"application/pdf": [".pdf"]}}
+    {
+      "action": "./",
+      "accept": {
+        "application/pdf": [
+          ".pdf"
+        ],
+        "image/tiff": [
+          ".tif",
+          ".tiff"
+        ]
+      }
+    }
   ],
-  "launch_handler": {"client_mode": "focus-existing"}
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  }
 }

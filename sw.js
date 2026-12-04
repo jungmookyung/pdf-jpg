@@ -1,9 +1,9 @@
-/* PDF→JPG 서비스워커 — 앱 화면·변환 도구를 기기에 저장해 두고 인터넷이 약해도 열리게 한다.
-   PDF·JPG 내용은 저장하지 않는다(다른 앱에서 [공유]로 넘어온 PDF만 잠깐 넘겨주고 바로 지움). */
-const VER = 'pdfjpg-v2-20261204';
+/* PDF·팩스→JPG 서비스워커 — 앱 화면·변환 도구를 기기에 저장해 두고 인터넷이 약해도 열리게 한다.
+   PDF·TIF·JPG 내용은 저장하지 않는다(다른 앱에서 [공유]로 넘어온 파일만 잠깐 넘겨주고 바로 지움). */
+const VER = 'pdfjpg-v3fax-20261204';
 const CORE = [
   './', './index.html', './manifest.webmanifest',
-  './vendor/pdf.min.js', './vendor/pdf.worker.min.js', './vendor/jszip.min.js',
+  './vendor/pdf.min.js', './vendor/pdf.worker.min.js', './vendor/jszip.min.js', './vendor/pako_inflate.min.js', './vendor/utif.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/favicon-64.png'
 ];
 
@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   const url = new URL(req.url);
 
-  // 다른 앱에서 [공유]로 넘어온 PDF → 잠깐 보관 후 화면으로
+  // 다른 앱에서 [공유]로 넘어온 PDF·TIF → 잠깐 보관 후 화면으로
   if (req.method === 'POST' && url.origin === location.origin && url.pathname.endsWith('/share')) {
     e.respondWith((async () => {
       try {
@@ -33,7 +33,9 @@ self.addEventListener('fetch', e => {
         let i = 0;
         for (const f of fd.getAll('pdf')) {
           if (!(f instanceof File)) continue;
-          await c.put(new Request('./shared/' + (i++)), new Response(f, {headers: {'content-type': 'application/pdf', 'x-name': encodeURIComponent(f.name || 'shared.pdf')}}));
+          const nm = f.name || 'shared.pdf';
+          const ty = f.type || (/\.tiff?$/i.test(nm) ? 'image/tiff' : 'application/pdf');
+          await c.put(new Request('./shared/' + (i++)), new Response(f, {headers: {'content-type': ty, 'x-name': encodeURIComponent(nm)}}));
         }
       } catch (err) {}
       return Response.redirect(new URL('./?shared=1', self.registration.scope).href, 303);

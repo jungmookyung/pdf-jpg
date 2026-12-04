@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PDF → JPG 변환</title>
-<meta name="description" content="PDF를 페이지별 JPG로 바꿔요. 파일은 서버로 올라가지 않고 기기 안에서만 변환됩니다.">
+<title>PDF·팩스 → JPG 변환</title>
+<meta name="description" content="PDF와 팩스(TIF)를 페이지별 JPG로 바꾸고 크게 볼 수 있어요. 파일은 서버로 올라가지 않고 기기 안에서만 변환됩니다.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1240e0">
-<meta property="og:title" content="PDF → JPG 변환">
-<meta property="og:description" content="증권·설계서 PDF를 카톡으로 보내기 좋은 이미지로. 파일은 기기 안에서만 변환됩니다.">
+<meta property="og:title" content="PDF·팩스 → JPG 변환">
+<meta property="og:description" content="증권·설계서 PDF와 팩스(TIF)를 카톡으로 보내기 좋은 이미지로. 파일은 기기 안에서만 변환됩니다.">
 <meta property="og:image" content="https://jungmookyung.github.io/pdf-jpg/icons/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
@@ -57,8 +57,8 @@ button,input{font:inherit}
 <header class="strip">
   <div class="wrap">
     <div>
-      <h1><span class="num">PDF → JPG</span> 변환</h1>
-      <p>증권·가입설계서 PDF를 카톡으로 보내기 좋은 이미지로 바꿔요. <b>파일은 서버로 올라가지 않고 지금 쓰는 기기 안에서만 변환됩니다.</b></p>
+      <h1><span class="num">PDF·팩스 → JPG</span> 변환</h1>
+      <p>증권·가입설계서 PDF와 메일로 받은 팩스(TIF)를 카톡으로 보내기 좋은 이미지로 바꾸고, 눌러서 크게 볼 수 있어요. <b>파일은 서버로 올라가지 않고 지금 쓰는 기기 안에서만 변환됩니다.</b></p>
     </div>
     <button class="btn" id="install" type="button" hidden>앱으로 설치</button>
   </div>
@@ -84,15 +84,15 @@ main{padding-block:22px 40px}
 .hint{color:var(--mute);font-size:14px}
 </style>
 <main class="wrap">
-  <section class="drop" id="drop" role="button" tabindex="0" aria-label="PDF 파일 선택">
+  <section class="drop" id="drop" role="button" tabindex="0" aria-label="PDF·팩스(TIF)·사진 파일 선택">
     <svg viewBox="0 0 300 130" aria-hidden="true">
       <defs><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0b1a5c" flood-opacity=".18"/></filter></defs>
       <g filter="url(#sh)">
         <path d="M22 10h56l18 18v92H22z" fill="#fff" stroke="#c9d3f5"/>
         <path d="M78 10v18h18" fill="#e6ecff" stroke="#c9d3f5"/>
       </g>
-      <rect x="30" y="38" width="38" height="16" rx="3" fill="#e0352b"/>
-      <text x="49" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Space Grotesk,sans-serif">PDF</text>
+      <rect x="27" y="38" width="62" height="16" rx="3" fill="#e0352b"/>
+      <text x="58" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Space Grotesk,sans-serif">PDF·TIF</text>
       <g stroke="#c4cdea" stroke-width="4" stroke-linecap="round"><path d="M32 68h50M32 80h44M32 92h50M32 104h30"/></g>
       <path d="M118 65h46" stroke="#1240e0" stroke-width="5" stroke-linecap="round"/>
       <path d="M156 54l13 11-13 11" fill="none" stroke="#1240e0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -106,11 +106,11 @@ main{padding-block:22px 40px}
       <circle cx="236" cy="54" r="6" fill="#ffb21a"/>
       <text x="224" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#1240e0" font-family="Space Grotesk,sans-serif">JPG</text>
     </svg>
-    <strong>PDF를 여기에 끌어다 놓으세요</strong>
+    <strong>PDF·팩스(TIF)를 여기에 끌어다 놓으세요</strong>
     <span><button class="btn primary" id="pick" type="button">파일 선택</button></span>
-    <small>여러 개 한 번에 가능 · 비밀번호 걸린 PDF도 열 수 있어요</small>
+    <small>여러 개 한 번에 가능 · 비밀번호 걸린 PDF도 열려요 · 여러 장짜리 팩스도 한 번에 · 사진(JPG·PNG)도 볼 수 있어요</small>
     <small class="err" id="loaderr" hidden>변환 도구를 불러오지 못했어요. 새로고침 해 주세요.</small>
-    <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+    <input type="file" id="file" accept="application/pdf,.pdf,image/tiff,.tif,.tiff,image/jpeg,image/png,image/gif,image/bmp,image/webp,.jpg,.jpeg,.png,.gif,.bmp,.webp" multiple hidden>
   </section>
 
   <div class="opts" role="radiogroup" aria-label="화질">
@@ -146,6 +146,10 @@ main{padding-block:22px 40px}
 .pg figcaption{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13.5px;color:var(--mute)}
 .pg .btns{display:flex;gap:6px}
 .pg .btn{min-height:36px;padding:0 12px;font-size:14px}
+.tag.tif{background:#00857a}.tag.img{background:#5b6680}
+.pg .th{display:block;padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px}
+.pg .th:hover img{border-color:var(--co)}
+.grid-hint{margin:10px 0 0;color:var(--mute);font-size:13.5px}
 body:not(.share) .need-share,body:not(.dir) .need-dir{display:none!important}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pg figcaption{flex-direction:column;align-items:stretch}.pg .btns .btn{min-height:44px;flex:1}.dh .acts{width:100%}.dh .acts .btn{flex:1}}
 </style>
@@ -190,23 +194,69 @@ body:not(.share) .need-share,body:not(.dir) .need-dir{display:none!important}
       <li>페이지마다 JPG 한 장씩 만들어져요. 휴대폰은 [카톡 등으로 보내기]로 바로 보내고, PC는 [폴더에 저장]으로 고객 폴더 같은 원하는 폴더에 한 번에 넣거나 ZIP으로 받으세요.</li>
       <li>[폴더에 저장]은 PC 크롬·엣지에서 돼요. 처음 고를 때 ‘파일 수정 허용’을 물으면 허용을 눌러 주세요. 다음엔 지난번 폴더에서 창이 열려요.</li>
       <li>비밀번호가 걸린 PDF(보험사 이메일 증권 등)는 입력창에 비밀번호를 넣으면 열려요.</li>
+      <li>메일로 받은 팩스(TIF)는 여러 장이어도 한 번에 장마다 JPG로 바뀌어요. 가로로 납작하게 온 팩스도 원래 비율로 맞춰 줘요.</li>
+      <li>썸네일을 누르면 크게 볼 수 있어요. ← → 로 넘기고, 두 번 누르면 확대, [돌리기]로 옆으로 누운 팩스를 바로 세워요(저장·보내기에도 반영).</li>
+      <li>PC에 앱으로 설치한 뒤 팩스 TIF 파일 오른쪽 클릭 → 연결 프로그램 → ‘PDF·팩스 → JPG 변환’을 고르고 ‘항상 이 앱 사용’을 켜 두면, 다음부터 TIF를 더블클릭하면 이 앱에서 바로 크게 열려요.</li>
       <li>카톡으로 보낼 때 사진 화질을 ‘원본’으로 보내면 작은 글씨도 선명해요.</li>
-      <li>갤럭시에 앱으로 설치하면, 카톡·파일 앱에서 PDF를 [공유] → PDF→JPG 를 골라 바로 넘길 수 있어요.</li>
+      <li>갤럭시에 앱으로 설치하면, 카톡·메일·파일 앱에서 PDF나 팩스 TIF를 [공유] → PDF→JPG 를 골라 바로 넘길 수 있어요.</li>
       <li>변환한 이미지는 이 화면을 닫으면 사라져요. 필요한 건 바로 저장해 두세요.</li>
     </ul>
   </section>
 </main>
+<style>
+/* 크게 보기 */
+.vw{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#0a0c16;color:#fff}
+.vtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px max(2vw,10px);border-bottom:1px solid rgba(255,255,255,.12)}
+.vtitle{display:flex;align-items:baseline;gap:10px;flex:1 1 220px;min-width:0}
+.vt{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vn{color:#b9c2e0;font-size:14px;white-space:nowrap}
+.vacts{display:flex;flex-wrap:wrap;gap:6px}
+.vb{min-width:44px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.vb:hover{background:rgba(255,255,255,.14)}
+.vb.pri{background:var(--co);border-color:var(--co)}
+.vb:disabled{opacity:.4;cursor:default}
+.vstage{position:relative;overflow:auto;display:flex;align-items:center;justify-content:center;padding:12px;touch-action:pan-x pan-y pinch-zoom}
+.vstage img{display:block;flex:none;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.5);user-select:none;-webkit-user-drag:none;cursor:zoom-in}
+.vstage.zoom{display:block}
+.vstage.zoom img{margin:0 auto;cursor:zoom-out}
+.vnav{position:fixed;top:50%;transform:translateY(-50%);width:52px;height:72px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:34px;line-height:1;cursor:pointer;z-index:51}
+.vnav.prev{left:8px}.vnav.next{right:8px}
+.vnav:disabled{opacity:0;pointer-events:none}
+.vfoot{padding:8px max(2vw,10px);color:#b9c2e0;font-size:13px;text-align:center}
+.vb:focus-visible,.vnav:focus-visible{outline:3px solid #ff9f1a;outline-offset:2px}
+@media(max-width:600px){.vacts{width:100%}.vacts .vb{flex:1 1 auto;padding:0 8px}.vnav{width:40px;height:60px;font-size:28px}.vtop{padding:8px}}
+</style>
+<div class="vw" id="vw" hidden role="dialog" aria-modal="true" aria-labelledby="vwt">
+  <div class="vtop">
+    <div class="vtitle"><span class="vt" id="vwt"></span><span class="vn num" id="vwn"></span></div>
+    <div class="vacts">
+      <button class="vb" data-v="out" type="button" aria-label="축소">−</button>
+      <button class="vb" data-v="fit" type="button">맞춤</button>
+      <button class="vb" data-v="in" type="button" aria-label="확대">+</button>
+      <button class="vb" data-v="rot" type="button" aria-label="오른쪽으로 돌리기">⟳ 돌리기</button>
+      <button class="vb pri need-share" data-v="share" type="button">보내기</button>
+      <button class="vb" data-v="save" type="button">저장</button>
+      <button class="vb" data-v="close" type="button" aria-label="닫기">✕</button>
+    </div>
+  </div>
+  <div class="vstage" id="vstage"><img id="vimg" alt="" draggable="false"></div>
+  <div class="vfoot">← → 넘기기 · 두 번 누르면 확대 · 돌리기는 저장·보내기에도 반영돼요</div>
+  <button class="vnav prev" data-v="prev" type="button" aria-label="이전 장">‹</button>
+  <button class="vnav next" data-v="next" type="button" aria-label="다음 장">›</button>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="vendor/pdf.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
+<script src="vendor/pako_inflate.min.js"></script>
+<script src="vendor/utif.js"></script>
 <script>
 {
 const BASE = new URL('./', location.href).href;
 const Q = {
-  kakao: {scale: 1.5, q: .85},
-  std:   {scale: 2,   q: .9},
-  sharp: {scale: 3,   q: .92}
+  kakao: {scale: 1.5, q: .85, max: 1600},
+  std:   {scale: 2,   q: .9,  max: 2600},
+  sharp: {scale: 3,   q: .92, max: 4200}
 };
 const $ = s => document.querySelector(s);
 const drop = $('#drop'), file = $('#file'), list = $('#list'), toastEl = $('#toast');
@@ -218,6 +268,17 @@ if (!lib || !window.JSZip) { $('#loaderr').hidden = false; }
 else lib.GlobalWorkerOptions.workerSrc = BASE + 'vendor/pdf.worker.min.js';
 
 const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
+const userErr = m => Object.assign(new Error(m), {userMsg: m});
+
+/* 파일 종류: PDF / 팩스(TIF) / 사진 */
+const KIND_TAG = {pdf: 'PDF', tif: 'TIF', img: 'IMG'};
+function kindOf(f) {
+  const n = f.name || '', t = f.type || '';
+  if (/\.pdf$/i.test(n) || t === 'application/pdf') return 'pdf';
+  if (/\.tiff?$/i.test(n) || /tiff/i.test(t)) return 'tif';
+  if (/\.(jpe?g|png|gif|bmp|webp)$/i.test(n) || /^image\/(jpeg|png|gif|bmp|webp)$/i.test(t)) return 'img';
+  return null;
+}
 
 /* 공유(카톡 등으로 보내기)가 되는 기기인지 */
 let canShare = false;
@@ -231,8 +292,8 @@ let qk = 'std';
 try { const v = localStorage.getItem('pdfjpg.q'); if (Q[v]) qk = v; } catch (e) {}
 document.querySelector(`input[name=q][value=${qk}]`).checked = true;
 function qhint() {
-  const s = Q[qk].scale;
-  $('#qhint').textContent = `A4 한 장 약 ${Math.round(595 * s)}×${Math.round(842 * s)}px`;
+  const s = Q[qk];
+  $('#qhint').textContent = `PDF A4 약 ${Math.round(595 * s.scale)}×${Math.round(842 * s.scale)}px · 팩스·사진은 긴 쪽 최대 ${s.max}px(작으면 원래 크기)`;
 }
 qhint();
 $('#seg').addEventListener('change', e => {
@@ -248,22 +309,21 @@ drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') 
 file.addEventListener('change', () => { addFiles(file.files); file.value = ''; });
 ['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.add('on'); }));
 ['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || !e.relatedTarget) drop.classList.remove('on'); }));
-document.addEventListener('drop', e => { if (e.dataTransfer) addFiles(e.dataTransfer.files); });
+document.addEventListener('drop', e => { if (e.dataTransfer && $('#vw').hidden) addFiles(e.dataTransfer.files); });
 
 function clean(s) {
-  return s.normalize('NFC').replace(/\.pdf$/i, '').replace(/[^\p{L}\p{N} ._-]+/gu, '_').replace(/_+/g, '_').replace(/^[ ._]+|[ ._]+$/g, '') || 'document';
+  return s.normalize('NFC').replace(/\.(pdf|tiff?|jpe?g|png|gif|bmp|webp)$/i, '').replace(/[^\p{L}\p{N} ._-]+/gu, '_').replace(/_+/g, '_').replace(/^[ ._]+|[ ._]+$/g, '') || 'document';
 }
 
-async function addFiles(fl) {
-  if (!lib) return;
+async function addFiles(fl, opt = {}) {
   const arr = [...fl];
-  const pdfs = arr.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
-  if (pdfs.length < arr.length) toast('PDF 파일만 변환할 수 있어요');
+  const ok = arr.filter(kindOf);
+  if (ok.length < arr.length) toast('PDF·팩스(TIF)·사진 파일만 열 수 있어요');
   let first = null;
-  for (const f of pdfs) {
+  for (const f of ok) {
     let base = clean(f.name), n = 2;
     while (docs.some(d => d.base === base)) base = clean(f.name) + '_' + n++;
-    const g = {base, label: f.name, size: f.size, bytes: new Uint8Array(await f.arrayBuffer()), pages: [], pw: '', q: null, busy: false};
+    const g = {base, label: f.name, size: f.size, kind: kindOf(f), type: f.type, bytes: new Uint8Array(await f.arrayBuffer()), pages: [], pw: '', q: null, busy: false, autoView: !!opt.view && !first};
     docs.push(g);
     build(g);
     if (!first) { first = g; g.el.scrollIntoView({behavior: 'smooth', block: 'start'}); }
@@ -275,7 +335,7 @@ async function addFiles(fl) {
 function build(g) {
   const el = document.createElement('article');
   el.className = 'doc';
-  el.innerHTML = `<div class="dh"><div class="ttl"><span class="tag">PDF</span><span class="nm"></span><span class="meta num"></span></div>
+  el.innerHTML = `<div class="dh"><div class="ttl"><span class="tag ${g.kind}">${KIND_TAG[g.kind]}</span><span class="nm"></span><span class="meta num"></span></div>
     <div class="acts"><button class="btn primary need-share" data-a="shareall" type="button" disabled>카톡 등으로 보내기</button>
     <button class="btn primary need-dir" data-a="dir" type="button" disabled>폴더에 저장</button>
     <button class="btn" data-a="zip" type="button" disabled>ZIP 저장</button>
@@ -284,7 +344,7 @@ function build(g) {
     <div class="bar"><i></i></div><div class="st">대기 중</div>
     <form class="pw" hidden><label>비밀번호가 걸린 파일이에요. 비밀번호를 입력해 주세요.</label>
     <input type="password" autocomplete="off" aria-label="PDF 비밀번호"><button class="btn primary" type="submit">열기</button><span class="err"></span></form>
-    <div class="grid"></div>`;
+    <div class="grid"></div><p class="grid-hint" hidden>썸네일을 누르면 크게 볼 수 있어요</p>`;
   el.querySelector('.nm').textContent = g.label;
   el.querySelector('.meta').textContent = kb(g.size);
   el.addEventListener('click', e => {
@@ -297,6 +357,7 @@ function build(g) {
     if (act === 'del') remove(g);
     if (act === 'save' && p) download(p.name, p.blob);
     if (act === 'share' && p) share([p], g.label);
+    if (act === 'view' && p) openView(g, +a.dataset.i, a);
   });
   el.querySelector('form').addEventListener('submit', e => {
     e.preventDefault();
@@ -321,30 +382,71 @@ function fitScale(vp, want) {
   const maxSide = 5000, maxArea = 16e6;
   return Math.min(want, maxSide / Math.max(vp.width, vp.height), Math.sqrt(maxArea / (vp.width * vp.height)));
 }
+/* 팩스·사진: 키우지 않고, 화질별 긴 쪽 상한·넓이 상한까지만 줄임 */
+const shrink = (w, h, set) => Math.min(1, set.max / Math.max(w, h), Math.sqrt(16e6 / (w * h)));
 const toBlob = (c, q) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('JPG 만들기 실패')), 'image/jpeg', q));
+function whiteCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+const unit = g => g.kind === 'pdf' ? '쪽' : '장';
 
 async function convert(g) {
   if (!docs.includes(g)) return;
   const el = g.el, st = el.querySelector('.st'), bar = el.querySelector('.bar i'), grid = el.querySelector('.grid');
   const set = Q[qk];
   g.busy = true; paintActs(g);
+  if (view.g === g) closeView();
   g.pages.forEach(p => URL.revokeObjectURL(p.url)); g.pages = []; grid.innerHTML = ''; bar.style.width = '0';
+  el.querySelector('.grid-hint').hidden = true;
+  let total = 0;
+  const emit = async (c, i, n) => {   // 그린 캔버스 한 장 → JPG
+    total = n;
+    const blob = await toBlob(c, set.q);
+    addPage(g, blob, c.width, c.height, i, n);
+    c.width = c.height = 0;
+    bar.style.width = (i / n * 100) + '%';
+    sum();
+  };
+  try {
+    if (g.kind === 'pdf') { if (!await runPdf(g, set, emit)) return; }
+    else if (g.kind === 'tif') await runTif(g, set, emit);
+    else await runImg(g, set, emit);
+    const tot = g.pages.reduce((a, p) => a + p.blob.size, 0);
+    st.textContent = `완료 · JPG ${g.pages.length}장 · 합계 ${kb(tot)}`;
+    g.q = qk;
+  } catch (e) {
+    st.textContent = g.pages.length
+      ? `변환 중 문제가 생겼어요 (${g.pages.length}/${total}${unit(g)}까지 완료). 다시 시도해 주세요.`
+      : (e && e.userMsg) || '파일을 열 수 없어요. 파일이 손상됐거나 지원하지 않는 형식일 수 있어요.';
+  } finally {
+    g.busy = false; paintActs(g); sum();
+  }
+}
+
+/* PDF */
+async function runPdf(g, set, emit) {
+  const el = g.el, st = el.querySelector('.st');
+  if (!lib) throw userErr('변환 도구를 불러오지 못했어요. 새로고침 해 주세요.');
   st.textContent = 'PDF 여는 중…';
   let pdf;
   try {
     pdf = await lib.getDocument({data: g.bytes.slice(), password: g.pw || undefined, cMapUrl: BASE + 'vendor/cmaps/', cMapPacked: true, standardFontDataUrl: BASE + 'vendor/standard_fonts/', isEvalSupported: false}).promise;
   } catch (e) {
-    g.busy = false; paintActs(g); sum();
     if (e && e.name === 'PasswordException') {
       const f = el.querySelector('.pw');
       f.hidden = false;
       f.querySelector('.err').textContent = e.code === 2 ? '비밀번호가 맞지 않아요. 다시 입력해 주세요.' : '';
       st.textContent = '비밀번호 필요';
       const inp = f.querySelector('input'); inp.value = ''; inp.focus();
-    } else st.textContent = 'PDF를 열 수 없어요. 파일이 손상됐거나 PDF가 아닐 수 있어요.';
-    return;
+      return false;
+    }
+    throw userErr('PDF를 열 수 없어요. 파일이 손상됐거나 PDF가 아닐 수 있어요.');
   }
-  const n = pdf.numPages, w = Math.max(2, String(n).length);
+  const n = pdf.numPages;
   el.querySelector('.meta').textContent = `${n}쪽 · ${kb(g.size)}`;
   try {
     for (let i = 1; i <= n; i++) {
@@ -352,39 +454,234 @@ async function convert(g) {
       st.textContent = `변환 중 ${i} / ${n}쪽`;
       const page = await pdf.getPage(i);
       const vp = page.getViewport({scale: fitScale(page.getViewport({scale: 1}), set.scale)});
-      const c = document.createElement('canvas');
-      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-      await page.render({canvasContext: ctx, viewport: vp}).promise;
-      const blob = await toBlob(c, set.q);
-      const wpx = c.width, hpx = c.height;
-      c.width = c.height = 0; page.cleanup();
-      const p = {name: `${g.base}_${String(i).padStart(w, '0')}.jpg`, blob, url: URL.createObjectURL(blob)};
-      g.pages.push(p);
-      const fig = document.createElement('figure');
-      fig.className = 'pg';
-      fig.innerHTML = `<img loading="lazy"><figcaption><span class="num"></span><span class="btns"><button class="btn need-share" data-a="share" data-i="${i - 1}" type="button">보내기</button><button class="btn" data-a="save" data-i="${i - 1}" type="button">저장</button></span></figcaption>`;
-      const img = fig.querySelector('img');
-      img.src = p.url; img.alt = `${i}쪽`; img.width = wpx; img.height = hpx;
-      fig.querySelector('.num').textContent = `${i}쪽 · ${kb(blob.size)}`;
-      grid.appendChild(fig);
-      bar.style.width = (i / n * 100) + '%';
-      sum();
+      const c = whiteCanvas(Math.floor(vp.width), Math.floor(vp.height));
+      await page.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
+      page.cleanup();
+      await emit(c, i, n);
     }
-    const tot = g.pages.reduce((a, p) => a + p.blob.size, 0);
-    st.textContent = `완료 · JPG ${g.pages.length}장 · 합계 ${kb(tot)}`;
-    g.q = qk;
-  } catch (e) {
-    st.textContent = `변환 중 문제가 생겼어요 (${g.pages.length}/${n}쪽까지 완료). 다시 시도해 주세요.`;
-  } finally {
-    g.busy = false; paintActs(g); sum();
-    pdf.destroy();
+  } finally { pdf.destroy(); }
+  return true;
+}
+
+/* 팩스(TIF) — 여러 장, 팩스 압축(G3·G4) 포함. 가로·세로 해상도가 다른 팩스(204×98dpi 등)는 원래 비율로 */
+const num1 = v => v == null ? 0 : (typeof v === 'number' ? v : +v[0] || 0);
+async function runTif(g, set, emit) {
+  const el = g.el, st = el.querySelector('.st');
+  if (!window.UTIF) throw userErr('팩스 변환 도구를 불러오지 못했어요. 새로고침 해 주세요.');
+  st.textContent = '팩스 파일 여는 중…';
+  const buf = g.bytes.buffer.slice(g.bytes.byteOffset, g.bytes.byteOffset + g.bytes.byteLength);
+  let ifds;
+  try { ifds = UTIF.decode(buf); } catch (e) { throw userErr('TIF 파일을 열 수 없어요. 파일이 손상됐을 수 있어요.'); }
+  const pages = ifds.filter(f => f.t256 && f.t257 && !(num1(f.t254) & 1));   // 작은 미리보기 그림은 뺌
+  if (!pages.length) throw userErr('TIF 안에서 그림을 찾지 못했어요.');
+  const n = pages.length;
+  el.querySelector('.meta').textContent = `${n}장 · ${kb(g.size)}`;
+  for (let i = 1; i <= n; i++) {
+    if (!docs.includes(g)) break;
+    st.textContent = `변환 중 ${i} / ${n}장`;
+    await new Promise(r => setTimeout(r));   // 화면 멈춤 방지
+    const ifd = pages[i - 1];
+    let w, h, rgba;
+    try {
+      UTIF.decodeImage(buf, ifd, ifds);
+      w = ifd.width; h = ifd.height;
+      rgba = UTIF.toRGBA8(ifd);
+    } catch (e) { throw userErr(`${i}번째 장을 읽지 못했어요. 지원하지 않는 압축일 수 있어요.`); }
+    ifd.data = null;
+    if (!w || !h || !rgba || rgba.length < w * h * 4) throw userErr(`${i}번째 장을 읽지 못했어요.`);
+    const src = document.createElement('canvas');
+    src.width = w; src.height = h;
+    src.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, w * h * 4), w, h), 0, 0);
+    rgba = null;
+    let ow = w, oh = h;
+    const xr = num1(ifd.t282), yr = num1(ifd.t283);
+    if (xr > 0 && yr > 0 && Math.abs(xr / yr - 1) > 0.05) { if (xr > yr) oh = h * xr / yr; else ow = w * yr / xr; }
+    const k = shrink(ow, oh, set);
+    const c = whiteCanvas(ow * k, oh * k), ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, 0, 0, c.width, c.height);
+    src.width = src.height = 0;
+    await emit(c, i, n);
   }
 }
 
+/* 사진 (JPG·PNG 등) — 보기·JPG 저장용 */
+async function runImg(g, set, emit) {
+  const el = g.el, st = el.querySelector('.st');
+  st.textContent = '사진 여는 중…';
+  let bmp;
+  try { bmp = await createImageBitmap(new Blob([g.bytes], {type: g.type || ''})); }
+  catch (e) { throw userErr('사진을 열 수 없어요. 지원하지 않는 형식일 수 있어요.'); }
+  el.querySelector('.meta').textContent = `1장 · ${kb(g.size)}`;
+  const k = shrink(bmp.width, bmp.height, set);
+  const c = whiteCanvas(bmp.width * k, bmp.height * k), ctx = c.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  await emit(c, 1, 1);
+}
+
+function pageName(g, i, n) {
+  if (g.kind === 'img') return `${g.base}.jpg`;
+  return `${g.base}_${String(i).padStart(Math.max(2, String(n).length), '0')}.jpg`;
+}
+
+function addPage(g, blob, wpx, hpx, i, n) {
+  const p = {name: pageName(g, i, n), blob, url: URL.createObjectURL(blob), w: wpx, h: hpx};
+  g.pages.push(p);
+  const fig = document.createElement('figure');
+  fig.className = 'pg';
+  fig.innerHTML = `<button class="th" data-a="view" data-i="${i - 1}" type="button"><img loading="lazy"></button><figcaption><span class="num"></span><span class="btns"><button class="btn need-share" data-a="share" data-i="${i - 1}" type="button">보내기</button><button class="btn" data-a="save" data-i="${i - 1}" type="button">저장</button></span></figcaption>`;
+  const img = fig.querySelector('img');
+  img.src = p.url; img.alt = `${i}${unit(g)} 크게 보기`; img.width = wpx; img.height = hpx;
+  fig.querySelector('.num').textContent = `${i}${unit(g)} · ${kb(blob.size)}`;
+  p.fig = fig;
+  g.el.querySelector('.grid').appendChild(fig);
+  g.el.querySelector('.grid-hint').hidden = false;
+  if (view.g === g) paintView();
+  if (g.autoView && i === 1) { g.autoView = false; openView(g, 0); }
+}
+
+/* ── 크게 보기 ── */
+const vw = $('#vw'), vstage = $('#vstage'), vimg = $('#vimg');
+const view = {g: null, i: 0, z: 0, back: null, rotating: false};   // z=0 → 화면 맞춤
+
+function openView(g, i, from) {
+  if (!g.pages[i]) return;
+  const wasOpen = !vw.hidden;
+  view.g = g; view.i = i; view.z = 0; view.back = from || view.back;
+  vw.hidden = false;
+  document.body.style.overflow = 'hidden';
+  if (!wasOpen) { try { history.pushState({vw: 1}, ''); } catch (e) {} }
+  paintView();
+  vw.querySelector('[data-v=close]').focus({preventScroll: true});
+}
+function closeView(fromPop) {
+  if (vw.hidden) return;
+  vw.hidden = true; vimg.removeAttribute('src');
+  document.body.style.overflow = '';
+  const back = view.back; view.g = null; view.back = null;
+  if (!fromPop && history.state && history.state.vw) { try { history.back(); } catch (e) {} }
+  if (back && back.isConnected) back.focus({preventScroll: true});
+}
+window.addEventListener('popstate', () => closeView(true));
+
+function paintView() {
+  const g = view.g; if (!g) return;
+  const p = g.pages[view.i]; if (!p) return;
+  if (vimg.getAttribute('src') !== p.url) vimg.src = p.url;
+  vimg.alt = `${g.label} ${view.i + 1}${unit(g)}`;
+  $('#vwt').textContent = g.label;
+  $('#vwn').textContent = `${view.i + 1} / ${g.busy ? g.pages.length + '…' : g.pages.length}${unit(g)}`;
+  vw.querySelector('[data-v=prev]').disabled = view.i <= 0;
+  vw.querySelector('[data-v=next]').disabled = view.i >= g.pages.length - 1;
+  vw.querySelector('[data-v=rot]').disabled = view.rotating;
+  applyZoom();
+}
+function fitZ() {
+  const p = view.g && view.g.pages[view.i]; if (!p) return 1;
+  const r = vstage.getBoundingClientRect();
+  return Math.min(1, (r.width - 24) / p.w, (r.height - 24) / p.h);
+}
+function applyZoom(cx, cy) {
+  const p = view.g && view.g.pages[view.i]; if (!p) return;
+  const sx = vstage.scrollLeft, sy = vstage.scrollTop, oldW = vimg.getBoundingClientRect().width || 1;
+  const z = view.z || fitZ();   // 맞춤일 때도 크기를 직접 정함(화면 안에 다 보이게)
+  vstage.classList.toggle('zoom', !!view.z);
+  vimg.style.width = Math.max(1, Math.round(p.w * z)) + 'px'; vimg.style.height = Math.max(1, Math.round(p.h * z)) + 'px';
+  if (!view.z) return;
+  if (cx != null) {   // 누른 곳을 중심으로
+    const k = (p.w * view.z) / oldW;
+    vstage.scrollLeft = (sx + cx) * k - cx; vstage.scrollTop = (sy + cy) * k - cy;
+  }
+}
+function zoomBy(f, cx, cy) {
+  const base = view.z || fitZ();
+  let z = Math.min(4, base * f);
+  if (z <= fitZ() * 1.02) z = 0;
+  view.z = z; applyZoom(cx, cy);
+}
+function step(d) {
+  const g = view.g; if (!g) return;
+  const i = view.i + d;
+  if (i < 0 || i >= g.pages.length) return;
+  view.i = i; view.z = 0; paintView(); vstage.scrollTop = vstage.scrollLeft = 0;
+}
+
+/* 돌리기: 그 장 JPG를 오른쪽으로 90° 돌려 다시 만듦 (저장·보내기·ZIP에도 반영) */
+async function rotateCurrent() {
+  const g = view.g, i = view.i, p = g && g.pages[i];
+  if (!p || view.rotating) return;
+  view.rotating = true; paintView();
+  try {
+    const bmp = await createImageBitmap(p.blob);
+    const c = whiteCanvas(bmp.height, bmp.width), ctx = c.getContext('2d');
+    ctx.translate(c.width, 0); ctx.rotate(Math.PI / 2); ctx.drawImage(bmp, 0, 0);
+    bmp.close();
+    const blob = await toBlob(c, Q[g.q || qk].q);
+    URL.revokeObjectURL(p.url);
+    Object.assign(p, {blob, url: URL.createObjectURL(blob), w: c.width, h: c.height});
+    c.width = c.height = 0;
+    const img = p.fig.querySelector('img');
+    img.src = p.url; img.width = p.w; img.height = p.h;
+    p.fig.querySelector('.num').textContent = `${i + 1}${unit(g)} · ${kb(blob.size)}`;
+    sum();
+  } catch (e) { toast('돌리지 못했어요. 다시 눌러 주세요'); }
+  finally { view.rotating = false; if (view.g === g && view.i === i) { view.z = 0; paintView(); } }
+}
+
+vw.addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b || !view.g) return;
+  const v = b.dataset.v, p = view.g.pages[view.i];
+  if (v === 'close') closeView();
+  if (v === 'prev') step(-1);
+  if (v === 'next') step(1);
+  if (v === 'in') zoomBy(1.4);
+  if (v === 'out') zoomBy(1 / 1.4);
+  if (v === 'fit') { view.z = 0; applyZoom(); }
+  if (v === 'rot') rotateCurrent();
+  if (v === 'save' && p) download(p.name, p.blob);
+  if (v === 'share' && p) share([p], view.g.label);
+});
+vimg.addEventListener('dblclick', e => {
+  const r = vstage.getBoundingClientRect();
+  if (view.z) { view.z = 0; applyZoom(); } else { view.z = Math.max(1, fitZ() * 2); applyZoom(e.clientX - r.left, e.clientY - r.top); }
+});
+vstage.addEventListener('wheel', e => {
+  if (!e.ctrlKey || vw.hidden) return;
+  e.preventDefault();
+  const r = vstage.getBoundingClientRect();
+  zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top);
+}, {passive: false});
+let tx = null, ty = 0;
+vstage.addEventListener('touchstart', e => { tx = (e.touches.length === 1 && !view.z) ? e.touches[0].clientX : null; ty = e.touches[0].clientY; }, {passive: true});
+vstage.addEventListener('touchend', e => {
+  if (tx == null) return;
+  const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+  if (Math.abs(dx) > 60 && Math.abs(dy) < 80) step(dx < 0 ? 1 : -1);
+}, {passive: true});
+document.addEventListener('keydown', e => {
+  if (vw.hidden) return;
+  const k = e.key;
+  if (k === 'Escape') { e.preventDefault(); closeView(); }
+  else if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); step(1); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); step(-1); }
+  else if (k === '+' || k === '=') zoomBy(1.4);
+  else if (k === '-') zoomBy(1 / 1.4);
+  else if (k === '0') { view.z = 0; applyZoom(); }
+  else if (k === 'r' || k === 'R') rotateCurrent();
+  else if (k === 'Tab') {   // 보기 화면 안에서만 이동
+    const f = [...vw.querySelectorAll('button:not(:disabled)')].filter(b => b.offsetParent);
+    const at = f.indexOf(document.activeElement);
+    if (e.shiftKey && at <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && at === f.length - 1) { e.preventDefault(); f[0].focus(); }
+  }
+});
+window.addEventListener('resize', () => { if (!vw.hidden && !view.z) applyZoom(); });
+
 function remove(g) {
   const i = docs.indexOf(g); if (i < 0) return;
+  if (view.g === g) closeView();
   docs.splice(i, 1);
   g.pages.forEach(p => URL.revokeObjectURL(p.url));
   g.el.remove(); sum();
@@ -478,7 +775,7 @@ $('#install').addEventListener('click', async () => {
 });
 window.addEventListener('appinstalled', () => { $('#install').hidden = true; toast('설치했어요. 홈 화면·바탕화면 아이콘으로 여세요'); });
 
-/* 다른 앱에서 [공유]로 넘어온 PDF (설치한 앱) */
+/* 다른 앱에서 [공유]로 넘어온 PDF·TIF (설치한 앱) */
 async function takeShared() {
   if (!/[?&]shared=1/.test(location.search)) return;
   history.replaceState(null, '', location.pathname);
@@ -486,7 +783,7 @@ async function takeShared() {
     const c = await caches.open('pdfjpg-share'), keys = await c.keys(), fs = [];
     for (const k of keys) {
       const r = await c.match(k);
-      fs.push(new File([await r.blob()], decodeURIComponent(r.headers.get('x-name') || 'shared.pdf'), {type: 'application/pdf'}));
+      fs.push(new File([await r.blob()], decodeURIComponent(r.headers.get('x-name') || 'shared.pdf'), {type: r.headers.get('content-type') || ''}));
       await c.delete(k);
     }
     if (fs.length) addFiles(fs); else toast('넘어온 파일을 찾지 못했어요. 파일 선택으로 올려 주세요');
@@ -494,13 +791,13 @@ async function takeShared() {
 }
 takeShared();
 
-/* PC에 설치한 앱: PDF 파일을 이 앱으로 열기 */
+/* PC에 설치한 앱: PDF·TIF 파일을 이 앱으로 열기(연결 프로그램) */
 if ('launchQueue' in window) {
   window.launchQueue.setConsumer(async p => {
     if (!p.files || !p.files.length) return;
     const fs = [];
     for (const h of p.files) { try { fs.push(await h.getFile()); } catch (e) {} }
-    if (fs.length) addFiles(fs);
+    if (fs.length) addFiles(fs, {view: true});   // 더블클릭으로 연 파일은 바로 크게 보기
   });
 }
 
