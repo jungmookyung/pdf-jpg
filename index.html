@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF → JPG 변환</title>
+<meta name="description" content="PDF를 페이지별 JPG로 바꿔요. 파일은 서버로 올라가지 않고 기기 안에서만 변환됩니다.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1240e0">
+<meta property="og:title" content="PDF → JPG 변환">
+<meta property="og:description" content="증권·설계서 PDF를 카톡으로 보내기 좋은 이미지로. 파일은 기기 안에서만 변환됩니다.">
+<meta property="og:image" content="https://jungmookyung.github.io/pdf-jpg/icons/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PDF→JPG">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 팀 공용 실무 도구 — 짧고 분명하게
+   IDEA: 사무실 스캐너 투입구 — PDF를 넣으면 사진 묶음이 나온다
+   PICTURE: 큰 투입구(드롭존) 안 PDF → JPG 묶음 그림, 변환 뒤엔 결과 썸네일
+   COLOUR and TYPE: 코발트 띠 + 흰 바탕 + 옅은 코발트 구역, PDF 빨강 포인트 / Noto Sans KR + Space Grotesk
+   LAYOUT: 제목 띠 → 투입구 → 화질 → 결과 → 아이콘 두기 안내 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0b10,#e8ebf7);--mute:light-dark(#555c70,#9aa3bf);--zone:light-dark(#eef2ff,#111833);--line:light-dark(#d3dbf6,#26305a);--co:#1240e0;--coi:light-dark(#1240e0,#86a2ff);--red:#e0352b;--card:light-dark(#fff,#151c38)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR','Noto Sans CJK KR',system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:max(4vw,16px)}
+.num{font-family:'Space Grotesk','Noto Sans KR',sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--co);background:transparent;color:var(--coi);font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn.primary{background:var(--co);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ff9f1a;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.strip{background:var(--co);color:#fff;padding:22px 0 24px}
+.strip .wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+.strip h1{margin:0;font-size:clamp(28px,5vw,38px);line-height:1.1;font-weight:700;text-wrap:balance}
+.strip p{margin:8px 0 0;max-width:62ch;color:#dfe6ff;font-size:15.5px}
+.strip b{color:#fff}
+.strip .btn{border-color:#fff;color:#fff}
+.kakao{background:#fee500;color:#191600;padding:12px 0}
+.kakao .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.kakao .btn{background:#191600;border-color:#191600;color:#fee500}
+</style>
+<div class="kakao" id="kakao" hidden>
+  <div class="wrap"><span>카톡 안에서는 저장·설치가 안 될 수 있어요. 크롬·사파리로 열어 주세요.</span><a class="btn" id="kakaoOpen" href="#">크롬·사파리로 열기</a></div>
+</div>
+<header class="strip">
+  <div class="wrap">
+    <div>
+      <h1><span class="num">PDF → JPG</span> 변환</h1>
+      <p>증권·가입설계서 PDF를 카톡으로 보내기 좋은 이미지로 바꿔요. <b>파일은 서버로 올라가지 않고 지금 쓰는 기기 안에서만 변환됩니다.</b></p>
+    </div>
+    <button class="btn" id="install" type="button" hidden>앱으로 설치</button>
+  </div>
+</header>
+
+<style>
+main{padding-block:22px 40px}
+.drop{display:grid;place-items:center;text-align:center;gap:10px;min-height:300px;padding:28px 18px;border:2px dashed var(--line);border-radius:18px;background:var(--zone);cursor:pointer;transition:border-color .15s,background .15s}
+.drop.on{border-color:var(--co);background:light-dark(#e1e8ff,#18224a)}
+.drop svg{width:min(300px,80%);height:auto}
+.drop strong{font-size:20px}
+.drop small{color:var(--mute);font-size:14px}
+.drop .err{color:var(--red);font-weight:500}
+.opts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:18px 0 6px}
+.opts>span{font-weight:700}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg label{position:relative;display:grid;place-items:center;min-height:44px;padding:4px 14px;cursor:pointer;font-size:15px;line-height:1.25;text-align:center}
+.seg label+label{border-left:1px solid var(--line)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--co);color:#fff;font-weight:700}
+.seg label:has(input:focus-visible){outline:3px solid #ff9f1a;outline-offset:-3px}
+.seg em{font-style:normal;font-size:12.5px;opacity:.8}
+.hint{color:var(--mute);font-size:14px}
+</style>
+<main class="wrap">
+  <section class="drop" id="drop" role="button" tabindex="0" aria-label="PDF 파일 선택">
+    <svg viewBox="0 0 300 130" aria-hidden="true">
+      <defs><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0b1a5c" flood-opacity=".18"/></filter></defs>
+      <g filter="url(#sh)">
+        <path d="M22 10h56l18 18v92H22z" fill="#fff" stroke="#c9d3f5"/>
+        <path d="M78 10v18h18" fill="#e6ecff" stroke="#c9d3f5"/>
+      </g>
+      <rect x="30" y="38" width="38" height="16" rx="3" fill="#e0352b"/>
+      <text x="49" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Space Grotesk,sans-serif">PDF</text>
+      <g stroke="#c4cdea" stroke-width="4" stroke-linecap="round"><path d="M32 68h50M32 80h44M32 92h50M32 104h30"/></g>
+      <path d="M118 65h46" stroke="#1240e0" stroke-width="5" stroke-linecap="round"/>
+      <path d="M156 54l13 11-13 11" fill="none" stroke="#1240e0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g filter="url(#sh)">
+        <rect x="214" y="16" width="64" height="84" rx="6" fill="#fff" stroke="#c9d3f5"/>
+        <rect x="203" y="25" width="64" height="84" rx="6" fill="#fff" stroke="#c9d3f5"/>
+        <rect x="192" y="34" width="64" height="84" rx="6" fill="#fff" stroke="#c9d3f5"/>
+      </g>
+      <rect x="199" y="41" width="50" height="46" rx="3" fill="#e6ecff"/>
+      <path d="M199 87l16-18 11 11 8-7 15 14z" fill="#1240e0"/>
+      <circle cx="236" cy="54" r="6" fill="#ffb21a"/>
+      <text x="224" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#1240e0" font-family="Space Grotesk,sans-serif">JPG</text>
+    </svg>
+    <strong>PDF를 여기에 끌어다 놓으세요</strong>
+    <span><button class="btn primary" id="pick" type="button">파일 선택</button></span>
+    <small>여러 개 한 번에 가능 · 비밀번호 걸린 PDF도 열 수 있어요</small>
+    <small class="err" id="loaderr" hidden>변환 도구를 불러오지 못했어요. 새로고침 해 주세요.</small>
+    <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+  </section>
+
+  <div class="opts" role="radiogroup" aria-label="화질">
+    <span>화질</span>
+    <div class="seg" id="seg">
+      <label><input type="radio" name="q" value="kakao">카톡용<em>가벼움</em></label>
+      <label><input type="radio" name="q" value="std" checked>표준<em>추천</em></label>
+      <label><input type="radio" name="q" value="sharp">선명<em>인쇄·확대용</em></label>
+    </div>
+    <span class="hint" id="qhint"></span>
+  </div>
+
+<style>
+.allbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 8px;padding:12px 14px;border-radius:12px;background:var(--zone)}
+.allbar .acts{display:flex;gap:8px;flex-wrap:wrap}
+.doc{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.dh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.ttl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{background:var(--red);color:#fff;font:700 11px/1 'Space Grotesk',sans-serif;padding:5px 6px;border-radius:4px}
+.nm{font-weight:700;overflow-wrap:anywhere}
+.meta,.st{color:var(--mute);font-size:14px}
+.dh .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.x{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:22px;cursor:pointer}
+.bar{height:6px;margin:12px 0 4px;border-radius:6px;background:var(--zone);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--co);transition:width .2s}
+.pw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:12px;border-radius:12px;background:var(--zone)}
+.pw label{width:100%;font-weight:500}
+.pw input{flex:1 1 180px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.pw .err{width:100%;color:var(--red);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:12px}
+.pg{margin:0;display:flex;flex-direction:column;gap:6px}
+.pg img{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 3px 10px rgba(11,26,92,.12)}
+.pg figcaption{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13.5px;color:var(--mute)}
+.pg .btns{display:flex;gap:6px}
+.pg .btn{min-height:36px;padding:0 12px;font-size:14px}
+body:not(.share) .need-share,body:not(.dir) .need-dir{display:none!important}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pg figcaption{flex-direction:column;align-items:stretch}.pg .btns .btn{min-height:44px;flex:1}.dh .acts{width:100%}.dh .acts .btn{flex:1}}
+</style>
+  <div class="allbar" id="allbar" hidden>
+    <span id="sum"></span>
+    <div class="acts">
+      <button class="btn primary need-dir" id="dirall" type="button">폴더 골라 전부 저장</button>
+      <button class="btn" id="zipall" type="button">전부 ZIP으로 저장</button>
+      <button class="btn" id="clear" type="button">목록 비우기</button>
+    </div>
+  </div>
+  <section id="list" aria-live="polite"></section>
+
+<style>
+.home{margin-top:34px;padding:18px;border-radius:16px;background:var(--zone)}
+.home h2{margin:0 0 4px;font-size:18px}
+.home p{margin:0 0 12px;color:var(--mute);font-size:14.5px}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.way{padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14.5px}
+.way b{display:block;margin-bottom:4px;font-size:15px}
+.way.me{border:2px solid var(--co)}
+.tips{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:14.5px}
+.tips h2{margin:0 0 6px;font-size:16px;color:var(--ink)}
+.tips ul{margin:0;padding-left:1.2em}
+.tips li+li{margin-top:4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#0b0b10;color:#fff;padding:10px 16px;border-radius:10px;font-size:14.5px;transition:.2s;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+  <section class="home" id="home">
+    <h2>홈 화면·바탕화면에 아이콘 두기</h2>
+    <p>한 번만 해 두면 앱처럼 아이콘을 눌러 바로 열 수 있어요.</p>
+    <div class="ways">
+      <div class="way" data-os="android"><b>갤럭시 (크롬)</b>이 화면 위 [앱으로 설치], 또는 오른쪽 위 ⋮ → <b style="display:inline">홈 화면에 추가</b>(앱 설치) → 설치.</div>
+      <div class="way" data-os="ios"><b>아이폰 (사파리)</b>공유 버튼(네모에 위 화살표) → <b style="display:inline">홈 화면에 추가</b> → 추가.</div>
+      <div class="way" data-os="pc"><b>PC (크롬·엣지)</b>주소창 오른쪽 설치 아이콘(⊕) 또는 이 화면 위 [앱으로 설치] → 설치하면 바탕화면·시작 메뉴에 아이콘이 생겨요.</div>
+    </div>
+  </section>
+
+  <section class="tips">
+    <h2>사용 팁</h2>
+    <ul>
+      <li>페이지마다 JPG 한 장씩 만들어져요. 휴대폰은 [카톡 등으로 보내기]로 바로 보내고, PC는 [폴더에 저장]으로 고객 폴더 같은 원하는 폴더에 한 번에 넣거나 ZIP으로 받으세요.</li>
+      <li>[폴더에 저장]은 PC 크롬·엣지에서 돼요. 처음 고를 때 ‘파일 수정 허용’을 물으면 허용을 눌러 주세요. 다음엔 지난번 폴더에서 창이 열려요.</li>
+      <li>비밀번호가 걸린 PDF(보험사 이메일 증권 등)는 입력창에 비밀번호를 넣으면 열려요.</li>
+      <li>카톡으로 보낼 때 사진 화질을 ‘원본’으로 보내면 작은 글씨도 선명해요.</li>
+      <li>갤럭시에 앱으로 설치하면, 카톡·파일 앱에서 PDF를 [공유] → PDF→JPG 를 골라 바로 넘길 수 있어요.</li>
+      <li>변환한 이미지는 이 화면을 닫으면 사라져요. 필요한 건 바로 저장해 두세요.</li>
+    </ul>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script>
+{
+const BASE = new URL('./', location.href).href;
+const Q = {
+  kakao: {scale: 1.5, q: .85},
+  std:   {scale: 2,   q: .9},
+  sharp: {scale: 3,   q: .92}
+};
+const $ = s => document.querySelector(s);
+const drop = $('#drop'), file = $('#file'), list = $('#list'), toastEl = $('#toast');
+const docs = [];
+let queue = Promise.resolve();
+
+const lib = window.pdfjsLib;
+if (!lib || !window.JSZip) { $('#loaderr').hidden = false; }
+else lib.GlobalWorkerOptions.workerSrc = BASE + 'vendor/pdf.worker.min.js';
+
+const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
+
+/* 공유(카톡 등으로 보내기)가 되는 기기인지 */
+let canShare = false;
+try { canShare = !!(navigator.canShare && navigator.canShare({files: [new File([new Blob(['x'], {type: 'image/jpeg'})], 'a.jpg', {type: 'image/jpeg'})]})); } catch (e) {}
+document.body.classList.toggle('share', canShare);
+const canDir = 'showDirectoryPicker' in window && !/Android|iPhone|iPad|iPod/.test(navigator.userAgent);
+document.body.classList.toggle('dir', canDir);
+
+/* 화질 */
+let qk = 'std';
+try { const v = localStorage.getItem('pdfjpg.q'); if (Q[v]) qk = v; } catch (e) {}
+document.querySelector(`input[name=q][value=${qk}]`).checked = true;
+function qhint() {
+  const s = Q[qk].scale;
+  $('#qhint').textContent = `A4 한 장 약 ${Math.round(595 * s)}×${Math.round(842 * s)}px`;
+}
+qhint();
+$('#seg').addEventListener('change', e => {
+  qk = e.target.value; qhint();
+  try { localStorage.setItem('pdfjpg.q', qk); } catch (er) {}
+  docs.forEach(paintActs);
+});
+
+/* 파일 받기 */
+$('#pick').addEventListener('click', e => { e.stopPropagation(); file.click(); });
+drop.addEventListener('click', () => file.click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
+file.addEventListener('change', () => { addFiles(file.files); file.value = ''; });
+['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.add('on'); }));
+['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || !e.relatedTarget) drop.classList.remove('on'); }));
+document.addEventListener('drop', e => { if (e.dataTransfer) addFiles(e.dataTransfer.files); });
+
+function clean(s) {
+  return s.normalize('NFC').replace(/\.pdf$/i, '').replace(/[^\p{L}\p{N} ._-]+/gu, '_').replace(/_+/g, '_').replace(/^[ ._]+|[ ._]+$/g, '') || 'document';
+}
+
+async function addFiles(fl) {
+  if (!lib) return;
+  const arr = [...fl];
+  const pdfs = arr.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+  if (pdfs.length < arr.length) toast('PDF 파일만 변환할 수 있어요');
+  let first = null;
+  for (const f of pdfs) {
+    let base = clean(f.name), n = 2;
+    while (docs.some(d => d.base === base)) base = clean(f.name) + '_' + n++;
+    const g = {base, label: f.name, size: f.size, bytes: new Uint8Array(await f.arrayBuffer()), pages: [], pw: '', q: null, busy: false};
+    docs.push(g);
+    build(g);
+    if (!first) { first = g; g.el.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+    queue = queue.then(() => convert(g));
+  }
+  sum();
+}
+
+function build(g) {
+  const el = document.createElement('article');
+  el.className = 'doc';
+  el.innerHTML = `<div class="dh"><div class="ttl"><span class="tag">PDF</span><span class="nm"></span><span class="meta num"></span></div>
+    <div class="acts"><button class="btn primary need-share" data-a="shareall" type="button" disabled>카톡 등으로 보내기</button>
+    <button class="btn primary need-dir" data-a="dir" type="button" disabled>폴더에 저장</button>
+    <button class="btn" data-a="zip" type="button" disabled>ZIP 저장</button>
+    <button class="btn" data-a="redo" type="button" hidden>바뀐 화질로 다시 변환</button>
+    <button class="x" data-a="del" type="button" aria-label="목록에서 빼기">×</button></div></div>
+    <div class="bar"><i></i></div><div class="st">대기 중</div>
+    <form class="pw" hidden><label>비밀번호가 걸린 파일이에요. 비밀번호를 입력해 주세요.</label>
+    <input type="password" autocomplete="off" aria-label="PDF 비밀번호"><button class="btn primary" type="submit">열기</button><span class="err"></span></form>
+    <div class="grid"></div>`;
+  el.querySelector('.nm').textContent = g.label;
+  el.querySelector('.meta').textContent = kb(g.size);
+  el.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]'); if (!a) return;
+    const act = a.dataset.a, p = g.pages[+a.dataset.i];
+    if (act === 'zip') saveZip([g], g.base + '_jpg.zip');
+    if (act === 'dir') saveToFolder([g]);
+    if (act === 'shareall') share(g.pages, g.label);
+    if (act === 'redo') queue = queue.then(() => convert(g));
+    if (act === 'del') remove(g);
+    if (act === 'save' && p) download(p.name, p.blob);
+    if (act === 'share' && p) share([p], g.label);
+  });
+  el.querySelector('form').addEventListener('submit', e => {
+    e.preventDefault();
+    g.pw = el.querySelector('.pw input').value;
+    el.querySelector('.pw').hidden = true;
+    queue = queue.then(() => convert(g));
+  });
+  g.el = el;
+  list.appendChild(el);
+}
+
+function paintActs(g) {
+  if (!g.el) return;
+  const off = g.busy || !g.pages.length;
+  g.el.querySelector('[data-a=zip]').disabled = off;
+  g.el.querySelector('[data-a=shareall]').disabled = off;
+  g.el.querySelector('[data-a=dir]').disabled = off;
+  g.el.querySelector('[data-a=redo]').hidden = off || g.q === qk;
+}
+
+function fitScale(vp, want) {
+  const maxSide = 5000, maxArea = 16e6;
+  return Math.min(want, maxSide / Math.max(vp.width, vp.height), Math.sqrt(maxArea / (vp.width * vp.height)));
+}
+const toBlob = (c, q) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('JPG 만들기 실패')), 'image/jpeg', q));
+
+async function convert(g) {
+  if (!docs.includes(g)) return;
+  const el = g.el, st = el.querySelector('.st'), bar = el.querySelector('.bar i'), grid = el.querySelector('.grid');
+  const set = Q[qk];
+  g.busy = true; paintActs(g);
+  g.pages.forEach(p => URL.revokeObjectURL(p.url)); g.pages = []; grid.innerHTML = ''; bar.style.width = '0';
+  st.textContent = 'PDF 여는 중…';
+  let pdf;
+  try {
+    pdf = await lib.getDocument({data: g.bytes.slice(), password: g.pw || undefined, cMapUrl: BASE + 'vendor/cmaps/', cMapPacked: true, standardFontDataUrl: BASE + 'vendor/standard_fonts/', isEvalSupported: false}).promise;
+  } catch (e) {
+    g.busy = false; paintActs(g); sum();
+    if (e && e.name === 'PasswordException') {
+      const f = el.querySelector('.pw');
+      f.hidden = false;
+      f.querySelector('.err').textContent = e.code === 2 ? '비밀번호가 맞지 않아요. 다시 입력해 주세요.' : '';
+      st.textContent = '비밀번호 필요';
+      const inp = f.querySelector('input'); inp.value = ''; inp.focus();
+    } else st.textContent = 'PDF를 열 수 없어요. 파일이 손상됐거나 PDF가 아닐 수 있어요.';
+    return;
+  }
+  const n = pdf.numPages, w = Math.max(2, String(n).length);
+  el.querySelector('.meta').textContent = `${n}쪽 · ${kb(g.size)}`;
+  try {
+    for (let i = 1; i <= n; i++) {
+      if (!docs.includes(g)) break;
+      st.textContent = `변환 중 ${i} / ${n}쪽`;
+      const page = await pdf.getPage(i);
+      const vp = page.getViewport({scale: fitScale(page.getViewport({scale: 1}), set.scale)});
+      const c = document.createElement('canvas');
+      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      await page.render({canvasContext: ctx, viewport: vp}).promise;
+      const blob = await toBlob(c, set.q);
+      const wpx = c.width, hpx = c.height;
+      c.width = c.height = 0; page.cleanup();
+      const p = {name: `${g.base}_${String(i).padStart(w, '0')}.jpg`, blob, url: URL.createObjectURL(blob)};
+      g.pages.push(p);
+      const fig = document.createElement('figure');
+      fig.className = 'pg';
+      fig.innerHTML = `<img loading="lazy"><figcaption><span class="num"></span><span class="btns"><button class="btn need-share" data-a="share" data-i="${i - 1}" type="button">보내기</button><button class="btn" data-a="save" data-i="${i - 1}" type="button">저장</button></span></figcaption>`;
+      const img = fig.querySelector('img');
+      img.src = p.url; img.alt = `${i}쪽`; img.width = wpx; img.height = hpx;
+      fig.querySelector('.num').textContent = `${i}쪽 · ${kb(blob.size)}`;
+      grid.appendChild(fig);
+      bar.style.width = (i / n * 100) + '%';
+      sum();
+    }
+    const tot = g.pages.reduce((a, p) => a + p.blob.size, 0);
+    st.textContent = `완료 · JPG ${g.pages.length}장 · 합계 ${kb(tot)}`;
+    g.q = qk;
+  } catch (e) {
+    st.textContent = `변환 중 문제가 생겼어요 (${g.pages.length}/${n}쪽까지 완료). 다시 시도해 주세요.`;
+  } finally {
+    g.busy = false; paintActs(g); sum();
+    pdf.destroy();
+  }
+}
+
+function remove(g) {
+  const i = docs.indexOf(g); if (i < 0) return;
+  docs.splice(i, 1);
+  g.pages.forEach(p => URL.revokeObjectURL(p.url));
+  g.el.remove(); sum();
+}
+$('#clear').addEventListener('click', () => [...docs].forEach(remove));
+$('#zipall').addEventListener('click', () => saveZip(docs.filter(d => d.pages.length), 'PDF_JPG_모음.zip'));
+$('#dirall').addEventListener('click', () => saveToFolder(docs.filter(d => d.pages.length)));
+
+function sum() {
+  const imgs = docs.reduce((a, d) => a + d.pages.length, 0);
+  const bytes = docs.reduce((a, d) => a + d.pages.reduce((b, p) => b + p.blob.size, 0), 0);
+  $('#allbar').hidden = docs.length < 2;
+  $('#sum').textContent = `파일 ${docs.length}개 · JPG ${imgs}장 · ${kb(bytes)}`;
+  $('#zipall').disabled = $('#dirall').disabled = !imgs || docs.some(d => d.busy);
+}
+
+function download(name, blob) {
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+  toast('저장했어요 · 다운로드 폴더를 확인하세요');
+}
+
+async function saveZip(gs, name) {
+  if (!gs.length) return;
+  toast('ZIP 묶는 중…');
+  const z = new JSZip(), multi = gs.length > 1;
+  gs.forEach(g => { const f = multi ? z.folder(g.base) : z; g.pages.forEach(p => f.file(p.name, p.blob)); });
+  download(name, await z.generateAsync({type: 'blob', compression: 'STORE'}));
+}
+
+/* PC: 폴더를 골라 JPG를 한 번에 저장 (크롬·엣지) */
+async function saveToFolder(gs) {
+  const pages = gs.flatMap(g => g.pages);
+  if (!pages.length) return;
+  let dir;
+  try { dir = await window.showDirectoryPicker({id: 'pdfjpg', mode: 'readwrite'}); }
+  catch (e) { if (!e || e.name !== 'AbortError') toast('이 화면에서는 폴더 저장이 안 돼요. ZIP으로 받아 주세요'); return; }
+  let done = 0, same = 0;
+  try {
+    for (const p of pages) {
+      try { await dir.getFileHandle(p.name); same++; } catch (e) {}
+      const fh = await dir.getFileHandle(p.name, {create: true});
+      const w = await fh.createWritable();
+      await w.write(p.blob); await w.close();
+      done++;
+      toast(`폴더에 저장 중 ${done} / ${pages.length}장`);
+    }
+    toast(`‘${dir.name}’ 폴더에 JPG ${done}장 저장했어요` + (same ? ` · 같은 이름 ${same}장은 새로 덮어씀` : ''));
+  } catch (e) {
+    toast(e && e.name === 'NotAllowedError' ? '폴더 수정을 허용해야 저장돼요. 다시 눌러 허용을 골라 주세요' : `저장이 멈췄어요 (${done}/${pages.length}장). 다시 눌러 주세요`);
+  }
+}
+
+async function share(pages, title) {
+  if (!pages.length) return;
+  const files = pages.map(p => new File([p.blob], p.name, {type: 'image/jpeg'}));
+  try {
+    if (!navigator.canShare({files})) { toast('한 번에 보내기엔 많아요. 나눠서 보내거나 ZIP으로 저장하세요'); return; }
+    await navigator.share({files, title});
+  } catch (e) {
+    if (e && e.name !== 'AbortError') toast('보내지 못했어요. 저장 후 카톡에서 사진으로 보내 주세요');
+  }
+}
+
+let tt;
+function toast(m) {
+  toastEl.textContent = m; toastEl.classList.add('on');
+  clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('on'), 2600);
+}
+
+/* 카톡 안 브라우저 → 바깥 브라우저로 */
+if (/KAKAOTALK/i.test(navigator.userAgent)) {
+  $('#kakao').hidden = false;
+  $('#kakaoOpen').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(BASE);
+}
+
+/* 아이콘 두기: 내 기기 칸 강조, 설치 버튼 */
+const ua = navigator.userAgent;
+const os = /iPhone|iPad|iPod/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : 'pc';
+const mine = document.querySelector(`.way[data-os=${os}]`);
+if (mine) { mine.classList.add('me'); mine.parentNode.prepend(mine); }
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('#home').hidden = true;
+let deferred = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#install').hidden = false; });
+$('#install').addEventListener('click', async () => {
+  if (!deferred) return;
+  deferred.prompt();
+  try { await deferred.userChoice; } catch (e) {}
+  deferred = null; $('#install').hidden = true;
+});
+window.addEventListener('appinstalled', () => { $('#install').hidden = true; toast('설치했어요. 홈 화면·바탕화면 아이콘으로 여세요'); });
+
+/* 다른 앱에서 [공유]로 넘어온 PDF (설치한 앱) */
+async function takeShared() {
+  if (!/[?&]shared=1/.test(location.search)) return;
+  history.replaceState(null, '', location.pathname);
+  try {
+    const c = await caches.open('pdfjpg-share'), keys = await c.keys(), fs = [];
+    for (const k of keys) {
+      const r = await c.match(k);
+      fs.push(new File([await r.blob()], decodeURIComponent(r.headers.get('x-name') || 'shared.pdf'), {type: 'application/pdf'}));
+      await c.delete(k);
+    }
+    if (fs.length) addFiles(fs); else toast('넘어온 파일을 찾지 못했어요. 파일 선택으로 올려 주세요');
+  } catch (e) { toast('넘어온 파일을 열지 못했어요. 파일 선택으로 올려 주세요'); }
+}
+takeShared();
+
+/* PC에 설치한 앱: PDF 파일을 이 앱으로 열기 */
+if ('launchQueue' in window) {
+  window.launchQueue.setConsumer(async p => {
+    if (!p.files || !p.files.length) return;
+    const fs = [];
+    for (const h of p.files) { try { fs.push(await h.getFile()); } catch (e) {} }
+    if (fs.length) addFiles(fs);
+  });
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
