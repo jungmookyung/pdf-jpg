@@ -1,6 +1,6 @@
 # PDF·팩스 → JPG 변환
 
-https://jungmookyung.github.io/pdf-jpg/
+https://insu-tools.github.io/pdf-jpg/
 
 PDF와 팩스(TIF)를 올리면 페이지마다 JPG 한 장으로 바꾸고, 눌러서 크게 볼 수 있는 팀 공용 웹앱.
 
